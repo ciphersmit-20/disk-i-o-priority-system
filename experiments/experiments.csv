@@ -1,0 +1,16 @@
+Experiment,Features Included,Similarity Method,Threshold,CRITICAL,NON_CRITICAL,Observation
+E1,All features (time NOT used),Average similarity across dataset,0.75,13973,11,Highly biased toward critical
+E2,All features (time included),Profile-based similarity,0.7,11995,1989,Slight improvement but temporal bias present
+E3,All features except time,Average similarity across dataset,0.7,12577,1407,Still biased toward CRITICAL; average similarity fails to capture importance
+E4,All features except time,Profile-based similarity,0.7,11188,2796,Improved balance; profile-based method better captures importance
+E5-0.5,Profile-based,no time,0.5,12585,1399,Too lenient; almost all requests classified as CRITICAL
+E5-0.6,Profile-based,no time,0.6,12581,1403,Similar to 0.5; threshold too low to differentiate
+E5-0.7,Profile-based,no time,0.7,11188,2796,Good balance between CRITICAL and NON_CRITICAL
+E5-0.8,Profile-based,no time,0.8,9788,4196,Stricter classification; more NON_CRITICAL detected
+E5-0.9,Profile-based,no time,0.9,1,13983,Overly strict; almost all requests classified as NON_CRITICAL
+E6-0.5,Profile-based,no time,0.5,12585,1399,Average wait time:	2.60e-05,Total execution time:	9.66,Too many critical; no effective prioritization
+E6-0.6,Profile-based,no time,0.6,12581,1403,Average wait time:	2.60e-05,Total execution time:	9.61,Same as 0.5; threshold too low
+E6-0.7,Profile-based,no time,0.7,11188,2796,Average wait time:	3.19e-05,Total execution time:	9.58,Best trade-off; effective prioritization
+E6-0.8,Profile-based,no time,0.8,9788,4196,Average wait time:	3.80e-05,Total execution time:	9.74,Stricter; slightly higher wait
+E6-0.9,Profile-based,no time,0.9,1,13983,Average wait time:	7.99e-05,Total execution time:	9.57,Too strict; critical requests neglected
+E7,Latency Ratio Sensitivity Analysis,"Tested ratios = 2,3,4,5",-,-,-,"Higher ratio increases separation; ratio 3–4 balanced; ratio 5 too aggressive"

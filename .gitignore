@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual env
+venv/
+io_project/
+.env/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large raw data (optional)
+data/io_data.txt
+
+# Plots (optional if too many)
+# results/*.png

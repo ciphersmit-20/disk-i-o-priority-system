@@ -30,9 +30,9 @@ data/
 *.zst
 *.tar
 
-# Results
-results/
-*.png
+## Results
+#results/
+#*.png
 
 # Logs / temp
 *.txt

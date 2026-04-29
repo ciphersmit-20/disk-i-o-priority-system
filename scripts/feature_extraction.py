@@ -4,7 +4,7 @@ data = []
 prev_time = None
 prev_lba = None
 
-with open("data/io_data.txt", "r", errors="ignore") as f:
+with open("../data/io_data.txt", "r", errors="ignore") as f:
     for line in f:
         parts = line.split()
 
@@ -88,7 +88,7 @@ if len(df) > 0:
     if df["wait"].max() != 0:
         df["wait"] = df["wait"] / df["wait"].max()
 
-df.to_csv("data/features.csv", index=False)
+df.to_csv("../data/features.csv", index=False)
 
 print("✅ Feature extraction complete")
 print(df.head())

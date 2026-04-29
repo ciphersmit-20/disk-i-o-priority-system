@@ -2,6 +2,302 @@
 
 ---
 
+
+# 📊 E0-A: Statistical Distribution Analysis Terminal Output
+
+```text
+              delta          size          seek   queue_depth          wait       pattern
+count  13984.000000  13984.000000  13984.000000  13984.000000  13984.000000  13984.000000
+mean       0.000322      0.002090      0.002691      4.499142      0.000322      0.997783
+std        0.009248      0.010031      0.025006      2.872483      0.009248      0.047033
+min        0.000000      0.001931      0.000000      0.000000      0.000000      0.000000
+25%        0.000168      0.001931      0.000693      2.000000      0.000168      1.000000
+50%        0.000186      0.001931      0.001521      4.000000      0.000186      1.000000
+75%        0.000211      0.001931      0.002607      7.000000      0.000211      1.000000
+max        1.000000      1.000000      1.000000      9.000000      1.000000      1.000000
+
+```
+---
+# 📊 E0-B: Binned Analysis Terminal Output
+
+```text
+delta          1.000000
+wait           1.000000
+seek           0.233420
+size           0.036783
+pattern        0.001433
+queue_depth   -0.012231
+```
+---
+# 📊 E0-C: Correlation Analysis Terminal Output
+
+
+Queue Depth
+```text
+(-0.001, 1.0]    0.000728
+(1.0, 3.0]       0.000196
+(3.0, 5.0]       0.000196
+(5.0, 7.0]       0.000296
+(7.0, 9.0]       0.000195
+```
+
+Seek
+```text
+(-0.001, 0.000551]     0.000194
+(0.000551, 0.00117]    0.000195
+(0.00117, 0.00192]     0.000196
+(0.00192, 0.00288]     0.000196
+(0.00288, 1.0]         0.000830
+```
+Delta
+```text
+(-0.001, 0.000164]      0.000151
+(0.000164, 0.000178]    0.000171
+(0.000178, 0.000194]    0.000186
+(0.000194, 0.000219]    0.000205
+(0.000219, 1.0]         0.000897
+```
+---
+# 📊 E0-D: Feature Ablation Study Terminal Output
+
+```text
+Removed delta → Avg latency: 2.6036899313501143e-05
+Removed type → Avg latency: 2.600686498855835e-05
+Removed size → Avg latency: 2.6036899313501143e-05
+Removed lba → Avg latency: 2.6036899313501143e-05
+Removed seek → Avg latency: 2.6036899313501143e-05
+Removed queue_depth → Avg latency: 2.0205949656750573e-05
+Removed wait → Avg latency: 2.6036899313501143e-05
+Removed pattern → Avg latency: 2.60283180778032e-05
+```
+---
+# 📊 E0-E: Group Comparison Terminal Output
+
+```text
+Low seek avg wait: 0.0001948547267437171
+High seek avg wait: 0.0007027265845697276
+```
+
+
+
+
+---
+
+# 🔹 Experiment E0: Feature Selection and Validation from I/O Trace
+
+---
+
+## 🎯 Objective
+
+To identify, justify, and validate the selection of features extracted from raw I/O trace data for modeling latency-sensitive behavior.
+
+---
+
+## 🧠 Background
+
+Raw I/O traces obtained from `blktrace` contain low-level disk events. These must be transformed into meaningful features that capture system behavior affecting latency.
+
+Feature selection is guided by:
+1. System-level understanding (disk behavior, queueing, seek cost)
+2. Empirical validation using statistical and experimental analysis
+
+---
+
+## ⚙️ Methodology
+
+The following analyses were performed:
+
+1. **Statistical Distribution Analysis**
+2. **Correlation Analysis (Pearson Correlation)**
+3. **Binned (Quantile-based) Trend Analysis**
+4. **Feature Ablation Study**
+5. **Group-wise Comparison**
+
+Each step evaluates the relevance of features in explaining latency (`wait`).
+
+---
+
+## 📊 E0-A: Statistical Distribution Analysis
+
+### Purpose
+
+To check whether features have sufficient variability to carry useful information.
+
+### Mathematical Basis
+
+- Mean: μ = Σx / n  
+- Standard Deviation: σ = sqrt(Σ(x - μ)² / n)
+
+### Observations
+
+- `queue_depth`: Wide range (0–9), high standard deviation → strong variability  
+- `seek`: Significant variation → captures disk movement  
+- `delta`: Wide variation → captures request arrival behavior  
+- `size`: Mostly constant (0.001931) → low variability  
+- `pattern`: Almost always 1 → negligible variation  
+
+### Interpretation
+
+Features with higher variability (queue_depth, seek, delta) are more informative, while nearly constant features (size, pattern) contribute less to discrimination.
+
+---
+
+## 📊 E0-B: Correlation Analysis with Latency (wait)
+
+### Purpose
+
+To measure the linear relationship between each feature and latency.
+
+### Mathematical Basis
+
+Pearson Correlation:
+
+corr(X, Y) = Cov(X, Y) / (σX · σY)
+
+Where:
+
+Cov(X, Y) = average((X - μX)(Y - μY))
+
+### Observations
+
+- `delta`: 1.0 (perfect correlation with wait)
+- `seek`: 0.233 (moderate positive correlation)
+- `size`: 0.036 (weak)
+- `pattern`: ~0 (negligible)
+- `queue_depth`: ~0 (unexpected)
+
+### Interpretation
+
+- `delta` and `wait` are essentially identical → redundancy  
+- `seek` has meaningful impact on latency  
+- `size` and `pattern` have minimal influence  
+- `queue_depth` shows weak correlation due to synthetic modeling limitations  
+
+---
+
+## 📊 E0-C: Binned (Quantile-Based) Analysis
+
+### Purpose
+
+To observe how latency changes across different ranges of feature values.
+
+### Method
+
+- Data divided into equal-sized bins using quantiles (`qcut`)
+- Mean latency computed for each bin:
+
+Mean = Σ(wait values in bin) / count
+
+### Observations
+
+#### 🔹 Seek
+
+- Low seek → ~0.00019  
+- High seek → ~0.00083  
+
+👉 Significant increase in latency
+
+#### 🔹 Delta
+
+- Increasing delta → increasing wait  
+
+👉 Strong trend
+
+#### 🔹 Queue Depth
+
+- No consistent trend  
+
+👉 Indicates limitations in how queue_depth was derived
+
+#### 🔹 Size
+
+- Only one bin → no variation  
+
+👉 Not informative
+
+### Interpretation
+
+Binned analysis reveals non-linear relationships:
+
+- Larger seek distance significantly increases latency  
+- Larger inter-arrival gaps also increase latency  
+- Confirms theoretical understanding of disk behavior  
+
+---
+
+## 📊 E0-D: Feature Ablation Study
+
+### Purpose
+
+To measure the contribution of each feature to system performance.
+
+### Method
+
+- Remove one feature at a time  
+- Recompute similarity-based classification  
+- Simulate latency  
+- Measure average latency:
+
+Avg Latency = Σ(latency) / n
+
+### Observations
+
+- Removing `queue_depth` → significant drop in avg latency  
+- Removing other features → minimal change  
+
+### Interpretation
+
+- `queue_depth` is the most influential feature  
+- Other features contribute less individually  
+- Confirms importance through controlled experimentation  
+
+---
+
+## 📊 E0-E: Group-wise Comparison
+
+### Purpose
+
+To compare latency between extreme values of a feature.
+
+### Method
+
+- Compare lowest 25% vs highest 25% of `seek`
+
+### Observations
+
+- Low seek → 0.000194  
+- High seek → 0.000702  
+
+👉 ~3.6× increase
+
+### Interpretation
+
+Strong evidence that seek distance significantly impacts latency.
+
+---
+
+## 💥 Key Insights
+
+- **Queue depth** is the most impactful feature (from ablation)  
+- **Seek distance** strongly affects latency (from correlation + binning)  
+- **Delta** captures arrival behavior but is redundant with wait  
+- **Size and pattern** have minimal influence due to low variability  
+
+---
+
+## 🧠 Final Conclusion
+
+Feature selection is not arbitrary but is supported by both theoretical understanding and empirical validation.
+
+- Statistical analysis confirms variability  
+- Correlation analysis identifies relationships  
+- Binned analysis reveals trends  
+- Ablation study validates feature importance  
+
+Therefore, selected features effectively capture key factors influencing I/O latency.
+
+---
+
 ## 🔹 Experiment E1: Without Time Feature
 
 ### Setup

@@ -14,7 +14,29 @@ io_project/
 Thumbs.db
 
 # Large raw data (optional)
-data/io_data.txt
+../data/io_data.txt
 
 # Plots (optional if too many)
 # results/*.png
+
+# Python
+__pycache__/
+*.pyc
+
+# Data (IMPORTANT)
+data/
+*.csv
+*.gz
+*.zst
+*.tar
+
+# Results
+results/
+*.png
+
+# Logs / temp
+*.txt
+
+# OS
+.DS_Store
+Thumbs.db

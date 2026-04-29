@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Load scheduled data
-df = pd.read_csv("data/scheduled_io.csv")
+df = pd.read_csv("../data/scheduled_io.csv")
 
 latencies = []
 

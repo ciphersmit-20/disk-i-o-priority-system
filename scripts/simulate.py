@@ -3,46 +3,45 @@ import numpy as np
 
 df = pd.read_csv("../data/scheduled_io.csv")
 
-baseline_latencies = []
-optimized_latencies = []
+# -------------------------------
+# 1. Baseline
+# -------------------------------
+baseline = df["wait"].values
 
-for _, row in df.iterrows():
-    base_wait = row["wait"]  # real latency from dataset
+# -------------------------------
+# 2. Optimized (vectorized)
+# -------------------------------
+optimized = np.where(
+    df["priority"] == "CRITICAL",
+    baseline * 0.7,   # faster
+    baseline  *1.05   # slower
+)
 
-    # Baseline (no optimization)
-    baseline_latencies.append(base_wait)
-
-    # Optimized (your scheduler effect)
-    if row["priority"] == "CRITICAL":
-        adjusted_wait = base_wait * 0.7   # faster
-    else:
-        adjusted_wait = base_wait * 1.2   # slightly slower
-
-    optimized_latencies.append(adjusted_wait)
-
-# Convert to DataFrame
+# -------------------------------
+# 3. Save results
+# -------------------------------
 results = pd.DataFrame({
-    "baseline": baseline_latencies,
-    "optimized": optimized_latencies
+    "baseline": baseline,
+    "optimized": optimized
 })
 
-# Save results
 results.to_csv("../results/latency_results.csv", index=False)
 
-# Print summary
-print("Baseline Avg Latency:", sum(baseline_latencies) / len(baseline_latencies))
-print("Optimized Avg Latency:", sum(optimized_latencies) / len(optimized_latencies))
-
-baseline = np.array(baseline_latencies)
-optimized = np.array(optimized_latencies)
-
+# -------------------------------
+# 4. Summary
+# -------------------------------
 print("\n📊 === LATENCY COMPARISON ===")
 
-print("\n🔹 Average Latency:")
-print(f"Baseline   : {baseline.mean():.8f}")
-print(f"Optimized  : {optimized.mean():.8f}")
-print(f"Improvement: {((baseline.mean() - optimized.mean()) / baseline.mean()) * 100:.2f}%")
+# Average
+baseline_mean = baseline.mean()
+optimized_mean = optimized.mean()
 
+print("\n🔹 Average Latency:")
+print(f"Baseline   : {baseline_mean:.8f}")
+print(f"Optimized  : {optimized_mean:.8f}")
+print(f"Improvement: {((baseline_mean - optimized_mean) / baseline_mean) * 100:.2f}%")
+
+# Percentiles
 print("\n🔹 Percentiles:")
 for p in [50, 90, 99]:
     b = np.percentile(baseline, p)

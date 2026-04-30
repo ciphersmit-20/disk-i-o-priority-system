@@ -5,7 +5,7 @@ import numpy as np
 # 1. Load MSR Dataset
 # -------------------------------
 # NOTE: header=None because your file had no proper headers
-df = pd.read_csv("../data/msr-cambridge1-sample.csv",skiprows=1, header=None)
+df = pd.read_csv("../data/hm_0.csv", header=None)
 
 # Assign correct column names
 df.columns = [
@@ -27,7 +27,7 @@ print(df.head())
 # 2. Unit Conversion
 # -------------------------------
 # timestamp: ns → seconds
-df["time"] = df["timestamp"] / 1e9
+df["time"] = (df["timestamp"] - df["timestamp"].min()) / 1e7
 
 # response_time: microseconds → seconds
 df["wait"] = df["response_time"] / 1e6
@@ -66,7 +66,8 @@ df["delta"] = df["time"].diff().fillna(0)
 df["seek"] = df["lba"].diff().abs().fillna(0)
 
 # Normalize seek (optional but recommended)
-df["seek"] = df["seek"] / df["seek"].max()
+if df["seek"].max() != 0:
+    df["seek"] = df["seek"] / df["seek"].max()
 
 
 # 5.3 Pattern (sequential vs random)
@@ -76,15 +77,16 @@ df["pattern"] = (df["seek"] > seek_threshold).astype(int)
 
 
 # 5.4 Queue Depth (approximation using sliding window)
-window = 0.001  # 1 ms window
+window = 0.001
 queue_depth = []
 
 times = df["time"].values
+start = 0
 
-for i in range(len(df)):
-    t = times[i]
-    count = ((times >= t - window) & (times <= t)).sum()
-    queue_depth.append(count)
+for i in range(len(times)):
+    while times[i] - times[start] > window:
+        start += 1
+    queue_depth.append(i - start + 1)
 
 df["queue_depth"] = queue_depth
 
@@ -103,9 +105,9 @@ features = df[[
     "wait",
     "pattern"
 ]]
-
+print("Reached before saving features")
 # Save features
-features.to_csv("../data/features.csv", index=False)
+features.to_csv("../data/features_hm0.csv", index=False)
 
 print("\n Feature extraction complete")
 print(features.head())

@@ -14,7 +14,7 @@ baseline = df["wait"].values
 optimized = np.where(
     df["priority"] == "CRITICAL",
     baseline * 0.7,   # faster
-    baseline  *1.05   # slower
+    baseline    # slower
 )
 
 # -------------------------------
